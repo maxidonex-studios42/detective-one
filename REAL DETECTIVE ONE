@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Detective One Alpha</title>
+
+<style>
+body{
+    font-family:Arial;
+    text-align:center;
+    background:#87CEEB;
+    margin:0;
+    padding:20px;
+}
+
+.screen{
+    display:none;
+}
+
+#home{
+    display:block;
+}
+
+.panel{
+    background:white;
+    max-width:500px;
+    margin:auto;
+    padding:20px;
+    border-radius:12px;
+}
+
+input{
+    width:250px;
+    padding:10px;
+    margin:5px;
+}
+
+button{
+    padding:10px 20px;
+    margin:5px;
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+
+<div id="home" class="screen">
+
+<div class="panel">
+
+<h1>Detective One</h1>
+
+<button onclick="showTeacher()">
+Teacher
+</button>
+
+<button onclick="showStudent()">
+Student
+</button>
+
+<button onclick="startTrial()">
+Free Trial
+</button>
+
+</div>
+
+</div>
+
+<!-- TEACHER -->
+
+<div id="teacherScreen" class="screen">
+
+<div class="panel">
+
+<h2>Teacher Login</h2>
+
+<input
+id="teacherName"
+placeholder="Teacher Name">
+
+<br>
+
+<button onclick="teacherLogin()">
+Login
+</button>
+
+</div>
+
+</div>
+
+<!-- STUDENT -->
+
+<div id="studentScreen" class="screen">
+
+<div class="panel">
+
+<h2>Student Login</h2>
+
+<input
+id="studentName"
+placeholder="Student Name">
+
+<br>
+
+<input
+id="studentCode"
+placeholder="Class Code">
+
+<br>
+
+<button onclick="studentLogin()">
+Join Class
+</button>
+
+</div>
+
+</div>
+
+<!-- TEACHER DASHBOARD -->
+
+<div id="teacherDashboard"
+class="screen">
+
+<h1 id="teacherWelcome"></h1>
+
+<input
+id="className"
+placeholder="Class Name">
+
+<br>
+
+<input
+id="classCode"
+placeholder="Class Code">
+
+<br>
+
+<button onclick="createClass()">
+Create Class
+</button>
+
+<hr>
+
+<div id="classList"></div>
+
+</div>
+
+<!-- STUDENT DASHBOARD -->
+
+<div id="studentDashboard"
+class="screen">
+
+<h1 id="studentWelcome"></h1>
+
+<p>
+Welcome to Detective One!
+</p>
+
+</div>
+
+<script>
+
+let trialMode = false;
+
+let classes =
+JSON.parse(
+localStorage.getItem(
+"detectiveClasses"
+)
+) || [];
+
+let worlds = JSON.parse(
+    localStorage.getItem(
+        "detectiveWorlds"
+    )
+) || [];
+
+/* SCREENS */
+
+function hideAll(){
+
+document
+.querySelectorAll(".screen")
+.forEach(screen=>{
+
+screen.style.display =
+"none";
+
+});
+
+}
+
+/* HOME BUTTONS */
+
+function showTeacher(){
+
+hideAll();
+
+document
+.getElementById(
+"teacherScreen"
+)
+.style.display =
+"block";
+
+}
+
+function showStudent(){
+
+hideAll();
+
+document
+.getElementById(
+"studentScreen"
+)
+.style.display =
+"block";
+
+}
+
+/* TRIAL */
+
+function startTrial(){
+
+trialMode = true;
+
+hideAll();
+
+document
+.getElementById(
+"studentDashboard"
+)
+.style.display =
+"block";
+
+document
+.getElementById(
+"studentWelcome"
+)
+.innerText =
+
+"Welcome Trial Student";
+
+}
+
+/* TEACHER */
+
+function teacherLogin(){
+
+const name =
+document
+.getElementById(
+"teacherName"
+)
+.value;
+
+if(name===""){
+
+alert(
+"Enter your name."
+);
+
+return;
+
+}
+
+hideAll();
+
+document
+.getElementById(
+"teacherDashboard"
+)
+.style.display =
+"block";
+
+document
+.getElementById(
+"teacherWelcome"
+)
+.innerText =
+
+"Welcome Teacher " +
+name;
+
+updateClassList();
+
+}
+function giveReward(
+classCode,
+studentName
+){
+
+    const rewardName =
+    prompt(
+        "Reward Name?"
+    );
+
+    if(!rewardName){
+        return;
+    }
+
+    const points =
+    Number(
+        prompt(
+            "Points?"
+        )
+    );
+
+    if(isNaN(points)){
+        return;
+    }
+
+    const classroom =
+    classes.find(
+        c => c.code === classCode
+    );
+
+    if(!classroom){
+        return;
+    }
+
+    const student =
+    classroom.students.find(
+        s => s.name === studentName
+    );
+
+    if(!student){
+        return;
+    }
+
+    student.points += points;
+
+    student.rewards.push({
+
+        name: rewardName,
+
+        points: points
+
+    });
+
+    saveClasses();
+
+    updateClassList();
+
+}
+/* CLASS SYSTEM */
+
+function createClass(){
+
+const className =
+document
+.getElementById(
+"className"
+)
+.value;
+
+const classCode =
+document
+.getElementById(
+"classCode"
+)
+.value;
+
+if(
+className === "" ||
+classCode === ""
+){
+
+alert(
+"Enter class name and code."
+);
+
+return;
+
+}
+
+classes.push({
+
+name:className,
+
+code:classCode,
+
+students:[]
+
+});
+
+saveClasses();
+
+updateClassList();
+
+document
+.getElementById(
+"className"
+)
+.value = "";
+
+document
+.getElementById(
+"classCode"
+)
+.value = "";
+
+}
+function saveClasses(){
+
+localStorage.setItem(
+
+"detectiveClasses",
+
+JSON.stringify(
+classes
+)
+
+);
+
+}
+    function updateClass(){}
+    document.getElementById(
+        "classList"
+    );
+
+    classList.innerHTML = "";
+
+    classes.forEach(classroom=>{
+
+        const classDiv =
+        document.createElement(
+            "div"
+        );
+
+        classDiv.style.border =
+        "1px solid black";
+
+        classDiv.style.padding =
+        "10px";
+
+        classDiv.style.margin =
+        "10px";
+
+        let html =
+
+        "<h3>" +
+        classroom.name +
+        "</h3>" +
+
+        "<b>Code:</b> " +
+        classroom.code +
+
+        "<br><br>";
+
+        classroom.students.forEach(
+        student=>{
+
+            html +=
+
+            "<div>" +
+
+            student.name +
+
+            " ⭐ " +
+
+            student.points +
+
+            " points " +
+
+            "<button onclick='giveReward(\"" +
+
+            classroom.code +
+
+            "\",\"" +
+
+            student.name +
+
+            "\")'>" +
+
+            "Give Reward" +
+
+            "</button>" +
+
+            "</div>";
+
+        });
+
+        classDiv.innerHTML =
+        html;
+
+        classList.appendChild(
+        classDiv
+        );
+
+    });
+
+/* STUDENT */
+
+function studentLogin(){
+
+const name =
+document
+.getElementById(
+"studentName"
+)
+.value;
+
+const code =
+document
+.getElementById(
+"studentCode"
+)
+.value;
+
+const classroom =
+classes.find(
+
+c => c.code === code
+
+);
+
+if(!classroom){
+
+alert(
+"Class not found."
+);
+
+return;
+
+}
+const alreadyJoined =
+classroom.students.some(
+
+student =>
+
+student.name === name
+
+);
+
+classroom.students.push({
+
+    name:name,
+
+    points:0,
+
+    xp:0,
+
+    level:1,
+
+    rewards:[],
+
+    pets:[]
+
+});
+
+saveClasses();
+
+hideAll();
+
+document
+.getElementById(
+"studentDashboard"
+)
+.style.display =
+"block";
+
+document
+.getElementById(
+"studentWelcome"
+)
+.innerText =
+
+"Welcome " +
+name +
+
+"\nClass: " +
+classroom.name;
+
+}
+
+</script>
+
+</body>
+</html>
